@@ -52,6 +52,9 @@ def display_text(value):
 def error_text(error):
     """Translate known core errors at the display boundary, retaining diagnostics."""
     message=str(error)
+    if isinstance(error, UnicodeDecodeError):
+        return (f"PLY 文件被当作 UTF-8 文本读取（字节位置 {error.start}）。"
+                "请用二进制模式加载 Gaussian PLY，并检查文件路径是否指向 PLY，而不是场景 YAML。")
     translations={
         'Scene manager is not ready':'场景管理器尚未就绪',
         'Scene changed; refresh before editing':'场景已变化，请刷新后重试',
