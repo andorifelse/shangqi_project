@@ -80,3 +80,9 @@
 # v13
 
 - 添加SCENE_YAML/scene_v7.yaml
+- 调整了项目界面的错误提示，让它遇到 UnicodeDecodeError 时说明 PLY 被当作文本读取，并指出检查文件路径与加载入口。
+
+# v14
+
+- 添加SCENE_YAML/scene_v8.yaml(未对齐前的自制室外场景+极端天气)
+- 添加SCENE_YAML/scene_v9.yaml（nuScenes室外场景）
