@@ -86,3 +86,10 @@
 
 - 添加SCENE_YAML/scene_v8.yaml(未对齐前的自制室外场景+极端天气)
 - 添加SCENE_YAML/scene_v9.yaml（nuScenes室外场景）
+
+# v15
+
+- 添加SCENE_YAML/scene_v9.yaml（nuScenes室外场景,场景坐标未对齐）
+- 添加SCENE_YAML/scene_v10.yaml（nuScenes室外场景_rain,场景坐标已对齐）
+- 添加SCENE_YAML/scene_v11.yaml（nuScenes室外场景_fog,场景坐标已对齐）
+- 添加SCENE_YAML/scene_v12.yaml（nuScenes室外场景_snow,场景坐标已对齐）
