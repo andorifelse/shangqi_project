@@ -93,3 +93,7 @@
 - 添加SCENE_YAML/scene_v10.yaml（nuScenes室外场景_rain,场景坐标已对齐）
 - 添加SCENE_YAML/scene_v11.yaml（nuScenes室外场景_fog,场景坐标已对齐）
 - 添加SCENE_YAML/scene_v12.yaml（nuScenes室外场景_snow,场景坐标已对齐）
+
+# v16
+
+- 解决标定板不同视角渲染不全的问题

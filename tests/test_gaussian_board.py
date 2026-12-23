@@ -15,6 +15,7 @@ from gs_renderer.gaussian import GaussianScene
 from gs_renderer.pipeline import SensorPipeline
 from gs_renderer.board import overlay_boards
 from gs_renderer.types import RenderResult
+from scene_editor.board_surface import planar_board_glb
 
 
 def board_scene(tmp_path):
@@ -149,3 +150,38 @@ def test_multiple_gaussian_boards_share_asset_but_move_independently(tmp_path):
     other.pose[0]+=1;p.render(s)
     np.testing.assert_array_equal(p.renderer.gs.means[n:2*n],first)
     np.testing.assert_allclose(p.renderer.gs.means[2*n:]-first,np.tile([1.,1.,0.],(n,1)),atol=1e-6)
+
+
+def test_planar_gaussian_board_preserves_colors_extent_and_holes():
+    import io
+    import trimesh
+
+    x, y = np.meshgrid(np.arange(5) * .02, np.arange(4) * .02)
+    keep = (x != .04) | (y != .02)
+    centers = np.column_stack((x[keep], y[keep], np.zeros(keep.sum())))
+    gray = np.where(np.indices(x.shape).sum(axis=0)[keep] % 2 == 0, 1., 0.)
+    count = len(centers)
+    planar = GaussianScene(
+        means=centers.astype(np.float32),
+        covariances=np.tile(np.diag([.01**2, .01**2, .001**2]), (count, 1, 1)),
+        colors=np.repeat(gray[:, None], 3, axis=1),
+        opacities=np.ones(count),
+        quats=np.tile([1., 0., 0., 0.], (count, 1)),
+        scales=np.tile([.01, .01, .001], (count, 1)),
+    )
+
+    lower_layer = planar.transformed(transform=pose_matrix([0, 0, -.002, 0, 0, 0]))
+    double_layer = GaussianScene.concatenate(planar, lower_layer)
+    loaded = trimesh.load_scene(io.BytesIO(planar_board_glb(double_layer)),
+                                file_type="glb", process=False)
+    mesh = next(iter(loaded.geometry.values()))
+    assert mesh.visual.material.doubleSided
+    np.testing.assert_allclose(mesh.bounds, [[-.01, -.01, -.001], [.09, .07, -.001]])
+    np.testing.assert_allclose(mesh.area, count * .02**2)
+    pixel_centers = mesh.triangles_center[:, :2] / .02
+    assert not np.any(np.all(np.rint(pixel_centers) == [2, 1], axis=1))
+    expected = (np.rint(pixel_centers).sum(axis=1) % 2 == 0) * 255
+    np.testing.assert_array_equal(mesh.visual.vertex_attributes["color"][mesh.faces[:, 0], 0], expected)
+
+    planar.means[0, 2] = .1
+    assert planar_board_glb(planar) is None

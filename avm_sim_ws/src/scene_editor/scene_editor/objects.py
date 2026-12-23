@@ -6,6 +6,7 @@ import trimesh
 from scene_manager.models import Scene, Board
 from scene_manager.transforms import pose_matrix, wxyz_from_matrix, T_LINK_OPTICAL
 from gs_renderer.gaussian import GaussianScene
+from .board_surface import planar_board_glb
 
 
 def board_mesh(board: Board) -> trimesh.Trimesh:
@@ -82,10 +83,19 @@ class ObjectView:
                 self.frames[name] = frame
                 self.handles.append(frame)
                 if board.is_gaussian:
-                    gs = GaussianScene.load(board.asset, board.asset_scale, pose_matrix(board.asset_pose))
-                    handle = self.server.scene.add_gaussian_splats(f"/objects/{name}/gaussian",
-                        centers=gs.means, covariances=gs.covariances, rgbs=gs.colors,
-                        opacities=gs.opacities[:,None])
+                    gs = GaussianScene.load(board.asset)
+                    glb = planar_board_glb(gs)
+                    asset_transform = pose_matrix(board.asset_pose)
+                    if glb is not None:
+                        handle = self.server.scene.add_glb(f"/objects/{name}/checker",
+                            glb_data=glb, scale=board.asset_scale, cast_shadow=False,
+                            receive_shadow=False, wxyz=wxyz_from_matrix(asset_transform),
+                            position=asset_transform[:3, 3])
+                    else:
+                        gs = gs.transformed(board.asset_scale, asset_transform)
+                        handle = self.server.scene.add_gaussian_splats(f"/objects/{name}/gaussian",
+                            centers=gs.means, covariances=gs.covariances, rgbs=gs.colors,
+                            opacities=gs.opacities[:, None])
                 else:
                     handle = self.server.scene.add_mesh_trimesh(f"/objects/{name}/checker", board_mesh(board))
                 handle.on_click(lambda _, n=name: self.on_select(n))
