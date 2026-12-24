@@ -1910,4 +1910,4 @@ calibration:
   run_extrinsics: true
   marker_geometry_file: ''
 scene:
-  gaussian_file: ../assets/fog.ply
+  gaussian_file: ../assets/nuScenes_hugsim/fog.ply

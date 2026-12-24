@@ -1904,4 +1904,4 @@ calibration:
     rear: rear_small
     right: right_strip
 scene:
-  gaussian_file: ../assets/rain.ply
+  gaussian_file: ../assets/nuScenes_hugsim/rain.ply
